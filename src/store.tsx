@@ -6,7 +6,7 @@ import type { Item, Profile, Room, Snapshot } from './types'
 import { LocalRepo, normalizeSnapshot } from './lib/repo'
 import type { Repo } from './lib/repo'
 import { CloudRepo, getClient } from './lib/cloud'
-import { downloadText, expiryInfo, todayStr, uid } from './lib/utils'
+import { downloadText, expiryInfo, todayStr, uid, zhError } from './lib/utils'
 import { useUI } from './components/ui'
 
 interface StoreValue extends Snapshot {
@@ -92,7 +92,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           if (!cancelled) setData(snap)
         }
       } catch (e) {
-        toast(`加载失败：${(e as Error).message}`)
+        toast(`加载失败：${zhError(e)}`)
       } finally {
         if (!cancelled) {
           setSyncing(false)
@@ -121,7 +121,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       try {
         await persist(repoRef.current)
       } catch (e) {
-        toast(`保存失败：${(e as Error).message}`)
+        toast(`保存失败：${zhError(e)}`)
         await reload()
         throw e
       }
@@ -165,13 +165,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const signIn: StoreValue['signIn'] = async (email, password) => {
     if (!client) throw new Error('未配置云服务')
     const { error } = await client.auth.signInWithPassword({ email, password })
-    if (error) throw new Error(error.message)
+    if (error) throw new Error(zhError(error))
   }
   /** 返回 true 表示已直接登录；false 表示需要去邮箱确认 */
   const signUp: StoreValue['signUp'] = async (email, password) => {
     if (!client) throw new Error('未配置云服务')
     const { data: d, error } = await client.auth.signUp({ email, password })
-    if (error) throw new Error(error.message)
+    if (error) throw new Error(zhError(error))
     return !!d.session
   }
   const signOut = async () => {

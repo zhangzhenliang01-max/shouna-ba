@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Item } from '../types'
-import { compressImage, expiryInfo } from '../lib/utils'
+import { compressImage, expiryInfo, zhError } from '../lib/utils'
 import { useUI } from './ui'
 import { BedroomArt, GiftArt } from './DefaultArt'
 
@@ -46,7 +46,7 @@ export function ImagePicker({
     try {
       onChange(await compressImage(file, maxSize))
     } catch (e) {
-      toast((e as Error).message)
+      toast(zhError(e))
     }
   }
   return (

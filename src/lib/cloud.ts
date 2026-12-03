@@ -4,6 +4,7 @@ import { defaultProfile } from '../types'
 import type { Item, Profile, Room, Snapshot } from '../types'
 import type { Repo } from './repo'
 import { normalizeSnapshot } from './repo'
+import { zhError } from './utils'
 
 const LS_URL = 'shouna-ba-supabase-url'
 const LS_KEY = 'shouna-ba-supabase-key'
@@ -33,7 +34,7 @@ export function getClient(): SupabaseClient | null {
 }
 
 function check<T>(res: { data: T; error: { message: string } | null }): T {
-  if (res.error) throw new Error(res.error.message)
+  if (res.error) throw new Error(zhError(res.error))
   return res.data
 }
 

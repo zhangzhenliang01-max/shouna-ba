@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store'
 import { useUI } from '../components/ui'
 import { TopBar } from '../components/common'
+import { zhError } from '../lib/utils'
 import { clearCloudConfig, getCloudConfig, saveCloudConfig } from '../lib/cloud'
 
 export default function Login() {
@@ -54,7 +55,7 @@ export default function Login() {
         } else toast('请到邮箱点击确认链接后再登录')
       }
     } catch (e) {
-      toast((e as Error).message)
+      toast(zhError(e))
     } finally {
       setBusy(false)
     }

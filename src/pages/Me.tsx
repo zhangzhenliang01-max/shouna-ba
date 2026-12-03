@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store'
 import { useUI } from '../components/ui'
 import { Thumb } from '../components/common'
+import { zhError } from '../lib/utils'
 
 export default function Me() {
   const nav = useNavigate()
@@ -31,7 +32,7 @@ export default function Me() {
       await importJson(await f.text())
       toast('导入成功')
     } catch (e) {
-      toast(`导入失败：${(e as Error).message}`)
+      toast(`导入失败：${zhError(e)}`)
     }
   }
 

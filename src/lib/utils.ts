@@ -80,3 +80,29 @@ export function downloadText(filename: string, text: string) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
+
+/** 把云服务返回的英文报错翻译成中文，未收录的原样兜底为通用提示 */
+export function zhError(raw: unknown): string {
+  const msg = String((raw as { message?: string })?.message ?? raw ?? '')
+  const rules: [RegExp, string][] = [
+    [/invalid login credentials/i, '邮箱或密码不正确'],
+    [/user already registered|already been registered|already exists/i, '该邮箱已注册，请直接登录'],
+    [/email not confirmed/i, '邮箱还未确认，请先到邮箱点击确认链接'],
+    [/password should be at least|weak password|password is too short/i, '密码太简单，至少 6 位'],
+    [/unable to validate email|invalid format|invalid email|is invalid/i, '邮箱格式不正确'],
+    [/rate limit|too many requests|over_email_send_rate_limit|security purposes/i, '操作太频繁，请稍后再试'],
+    [/signups? (not allowed|are disabled)|signup is disabled/i, '当前未开放注册'],
+    [/failed to fetch|networkerror|network request failed|load failed|fetch failed/i, '网络连接失败，请检查网络后重试'],
+    [/timeout|timed out/i, '请求超时，请稍后重试'],
+    [/jwt expired|invalid jwt|invalid refresh token|refresh token not found/i, '登录已过期，请重新登录'],
+    [/permission denied|row-level security|not authorized|unauthorized/i, '没有权限，请重新登录后再试'],
+    [/violates foreign key/i, '关联的房间不存在，请刷新后重试'],
+    [/duplicate key/i, '数据已存在'],
+    [/does not exist|could not find the table|schema cache/i, '云端数据表未创建，请先执行 supabase/schema.sql'],
+    [/user not found/i, '账号不存在'],
+    [/json|unexpected token|unexpected end/i, '备份文件格式不正确'],
+  ]
+  for (const [re, zh] of rules) if (re.test(msg)) return zh
+  // 已经是中文的直接返回；其余英文统一兜底
+  return /[\u4e00-\u9fa5]/.test(msg) ? msg : '操作失败，请稍后重试'
+}
