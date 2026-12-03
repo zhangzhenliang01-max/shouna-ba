@@ -53,6 +53,7 @@ export default function RoomPage() {
           <span>🔍</span>
           <span className="placeholder">在「{room.name}」里搜索</span>
         </div>
+        {room.note && <div className="room-note">📝 {room.note}</div>}
         <div className="section-title">共 {list.length} 件物品</div>
         {list.length === 0 ? (
           <Empty icon="📦" text="这个房间还没有物品" />

@@ -2,6 +2,7 @@ export interface Room {
   id: string
   name: string
   image?: string
+  note?: string
   createdAt: string
 }
 

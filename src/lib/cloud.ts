@@ -38,7 +38,13 @@ function check<T>(res: { data: T; error: { message: string } | null }): T {
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const roomFrom = (r: any): Room => ({ id: r.id, name: r.name, image: r.image ?? undefined, createdAt: r.created_at })
+const roomFrom = (r: any): Room => ({
+  id: r.id,
+  name: r.name,
+  image: r.image ?? undefined,
+  note: r.note ?? undefined,
+  createdAt: r.created_at,
+})
 const itemFrom = (r: any): Item => ({
   id: r.id,
   roomId: r.room_id,
@@ -68,6 +74,7 @@ export class CloudRepo implements Repo {
     user_id: this.userId,
     name: r.name,
     image: r.image ?? null,
+    note: r.note ?? null,
     created_at: r.createdAt,
   })
   private itemRow = (i: Item) => ({

@@ -4,13 +4,13 @@ import { useNavigate } from 'react-router-dom'
 import type { Item } from '../types'
 import { compressImage, expiryInfo } from '../lib/utils'
 import { useUI } from './ui'
+import { BedroomArt, GiftArt } from './DefaultArt'
 
 export function Thumb({ src, kind, className = '' }: { src?: string; kind: 'room' | 'item' | 'avatar'; className?: string }) {
   if (src) return <img className={`thumb ${className}`} src={src} alt="" />
-  const emoji = kind === 'room' ? '🏠' : kind === 'item' ? '📦' : '🙂'
   return (
     <div className={`thumb default ${kind} ${className}`}>
-      <span>{emoji}</span>
+      {kind === 'room' ? <BedroomArt /> : kind === 'item' ? <GiftArt /> : <span>🙂</span>}
     </div>
   )
 }
@@ -96,7 +96,7 @@ export function ItemRow({
       <Thumb src={item.image} kind="item" className="item-thumb" />
       <div className="item-main">
         <div className="item-name">
-          {item.special && <span title="特殊物品">⭐ </span>}
+          {item.special && <span title="特殊关注">⭐ </span>}
           {item.name}
         </div>
         <div className="item-sub">

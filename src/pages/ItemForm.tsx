@@ -4,6 +4,8 @@ import { useStore } from '../store'
 import { useUI } from '../components/ui'
 import { Empty, ImagePicker, TopBar } from '../components/common'
 import { daysUntil } from '../lib/utils'
+import { WheelDatePicker } from '../components/WheelDatePicker'
+import { NoteField } from '../components/NoteField'
 
 export default function ItemForm() {
   const { id } = useParams()
@@ -19,6 +21,7 @@ export default function ItemForm() {
   const [image, setImage] = useState<string | undefined>(editing?.image)
   const [note, setNote] = useState(editing?.note ?? '')
   const [saving, setSaving] = useState(false)
+  const [pickDate, setPickDate] = useState(false)
 
   if (!ready) return <div className="page-wrap"><Empty icon="⏳" text="加载中…" /></div>
   if (id && !editing) {
@@ -69,7 +72,7 @@ export default function ItemForm() {
       <TopBar title={editing ? '编辑物品' : '添加物品'} />
       <div className="page form">
         <div className="field">
-          <label>照片（可选）</label>
+          <label>物品照片或者位置照片（可选）</label>
           <ImagePicker kind="item" value={image} onChange={setImage} />
         </div>
         <div className="field">
@@ -98,28 +101,45 @@ export default function ItemForm() {
         </div>
         <div className="field">
           <label>有效期（可选）</label>
-          <div className="row">
-            <input type="date" value={expiry} onChange={(e) => setExpiry(e.target.value)} />
-            {expiry && (
-              <button type="button" className="link-btn" onClick={() => setExpiry('')}>
-                清除
+          <div className="date-field" onClick={() => setPickDate(true)}>
+            <span className={expiry ? '' : 'ph'}>{expiry || '请选择有效期'}</span>
+            {expiry ? (
+              <button
+                type="button"
+                className="clear-btn"
+                aria-label="清除有效期"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setExpiry('')
+                }}
+              >
+                ✕
               </button>
+            ) : (
+              <span className="date-ico">📅</span>
             )}
           </div>
         </div>
-        <div className="field">
-          <label>备注（可选）</label>
-          <textarea value={note} maxLength={200} rows={3} onChange={(e) => setNote(e.target.value)} placeholder="补充说明" />
-        </div>
+        <NoteField value={note} onChange={setNote} />
       </div>
       <div className="bottom-bar two">
         <button className="btn ghost" onClick={() => nav(-1)}>
           取消
         </button>
         <button className="btn primary" disabled={saving} onClick={submit}>
-          确认
+          保存
         </button>
       </div>
+      {pickDate && (
+        <WheelDatePicker
+          value={expiry || undefined}
+          onClose={() => setPickDate(false)}
+          onConfirm={(v) => {
+            setExpiry(v)
+            setPickDate(false)
+          }}
+        />
+      )}
     </div>
   )
 }

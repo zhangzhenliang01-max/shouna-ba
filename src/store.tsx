@@ -14,7 +14,7 @@ interface StoreValue extends Snapshot {
   user: User | null
   cloudEnabled: boolean
   syncing: boolean
-  addRoom: (data: { name: string; image?: string }) => Promise<Room>
+  addRoom: (data: { name: string; image?: string; note?: string }) => Promise<Room>
   updateRoom: (room: Room) => Promise<void>
   deleteRoom: (id: string) => Promise<void>
   addItem: (data: Omit<Item, 'id' | 'createdAt' | 'favorite' | 'special'>) => Promise<Item>
@@ -129,8 +129,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [toast, reload],
   )
 
-  const addRoom: StoreValue['addRoom'] = async ({ name, image }) => {
-    const room: Room = { id: uid(), name, image, createdAt: new Date().toISOString() }
+  const addRoom: StoreValue['addRoom'] = async ({ name, image, note }) => {
+    const room: Room = { id: uid(), name, image, note, createdAt: new Date().toISOString() }
     await run((s) => ({ ...s, rooms: [...s.rooms, room] }), (r) => r.saveRoom(room))
     return room
   }

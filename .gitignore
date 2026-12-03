@@ -2,3 +2,5 @@ node_modules
 dist
 .env
 .env.local
+phone-qr-*.png
+shouna-ba-dist.zip

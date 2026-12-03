@@ -3,11 +3,11 @@ import { useStore } from '../store'
 import { Empty, ItemRow, Thumb, TopBar } from '../components/common'
 
 const TITLES: Record<string, string> = {
-  rooms: '我的房屋',
+  rooms: '我的房间',
   items: '我的物品',
-  favorites: '我的收藏',
-  special: '特殊物品',
-  expiring: '临期 / 过期提醒',
+  favorites: '心爱物品',
+  special: '特殊关注',
+  expiring: '临期过期物品',
 }
 
 export default function ListPage() {

@@ -1,7 +1,8 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '../store'
 import { useUI } from '../components/ui'
-import { Empty, ExpiryTag, Thumb, TopBar } from '../components/common'
+import { Empty, Thumb, TopBar } from '../components/common'
+import { expiryInfo } from '../lib/utils'
 
 export default function ItemDetail() {
   const { id } = useParams()
@@ -10,6 +11,7 @@ export default function ItemDetail() {
   const { toast, confirm } = useUI()
   const item = items.find((i) => i.id === id)
   const room = rooms.find((r) => r.id === item?.roomId)
+  const info = expiryInfo(item ?? {}, profile.warnDays)
 
   if (!ready) return <div className="page-wrap"><Empty icon="⏳" text="加载中…" /></div>
   if (!item) {
@@ -42,9 +44,13 @@ export default function ItemDetail() {
       <div className="page">
         <Thumb src={item.image} kind="item" className="detail-img" />
         <div className="detail-card">
-          <div className="detail-name">
-            {item.special && '⭐ '}
-            {item.name}
+          <div className="kv name">
+            <span>名称</span>
+            <b>
+              {item.name}
+              {item.special && <em className="mini-tag special">特殊关注</em>}
+              {item.favorite && <em className="mini-tag love">心爱物品</em>}
+            </b>
           </div>
           <div className="kv">
             <span>位置</span>
@@ -53,28 +59,44 @@ export default function ItemDetail() {
             </b>
           </div>
           <div className="kv">
-            <span>有效期</span>
-            <b>
-              {item.expiry ? (
-                <>
-                  {item.expiry} <ExpiryTag item={item} warnDays={profile.warnDays} />
-                </>
-              ) : (
-                '未设置'
-              )}
-            </b>
-          </div>
-          <div className="kv">
             <span>备注</span>
             <b>{item.note || '无'}</b>
           </div>
         </div>
+
+        <div className={`expiry-card ${info.state}`}>
+          <div className="expiry-left">
+            <div className="expiry-label">⏳ 有效期</div>
+            <div className="expiry-date">{item.expiry ?? '未设置'}</div>
+          </div>
+          {info.state !== 'none' && (
+            <div className="expiry-right">
+              {info.days === 0 ? (
+                <>
+                  <b>今天</b>
+                  <span>到期</span>
+                </>
+              ) : info.days < 0 ? (
+                <>
+                  <b>{-info.days}</b>
+                  <span>天前已过期</span>
+                </>
+              ) : (
+                <>
+                  <b>{info.days}</b>
+                  <span>天后到期</span>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+
         <div className="action-row">
           <button className="btn ghost" onClick={() => updateItem({ ...item, favorite: !item.favorite })}>
-            {item.favorite ? '💛 已收藏' : '🤍 收藏'}
+            {item.favorite ? '💛 已是心爱物品' : '🤍 设为心爱物品'}
           </button>
           <button className="btn ghost" onClick={() => updateItem({ ...item, special: !item.special })}>
-            {item.special ? '⭐ 取消特殊' : '☆ 标记特殊'}
+            {item.special ? '⭐ 取消特殊关注' : '☆ 特殊关注'}
           </button>
         </div>
         <button className="btn danger-ghost block" onClick={remove}>

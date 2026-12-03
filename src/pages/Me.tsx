@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store'
 import { useUI } from '../components/ui'
 import { Thumb } from '../components/common'
-import { TabBar } from '../components/TabBar'
 
 export default function Me() {
   const nav = useNavigate()
@@ -12,11 +11,11 @@ export default function Me() {
   const file = useRef<HTMLInputElement>(null)
 
   const rows = [
-    { icon: '🏠', label: '我的房屋', count: rooms.length, to: '/list/rooms' },
+    { icon: '🏠', label: '我的房间', count: rooms.length, to: '/list/rooms' },
     { icon: '📦', label: '我的物品', count: items.length, to: '/list/items' },
-    { icon: '💛', label: '我的收藏', count: items.filter((i) => i.favorite).length, to: '/list/favorites' },
-    { icon: '⭐', label: '特殊物品', count: items.filter((i) => i.special).length, to: '/list/special' },
-    { icon: '⏰', label: '临期 / 过期提醒', count: alertItems.length, to: '/list/expiring' },
+    { icon: '💛', label: '心爱物品', count: items.filter((i) => i.favorite).length, to: '/list/favorites' },
+    { icon: '⭐', label: '特殊关注', count: items.filter((i) => i.special).length, to: '/list/special' },
+    { icon: '⏰', label: '临期过期物品', count: alertItems.length, to: '/list/expiring' },
   ]
 
   const doImport = async (f?: File) => {
@@ -76,8 +75,9 @@ export default function Me() {
         <div className="menu">
           {rows.map((r) => (
             <div key={r.label} className="menu-row" onClick={() => nav(r.to)}>
-              <span>
-                {r.icon} {r.label}
+              <span className="menu-label">
+                <span className="menu-icon">{r.icon}</span>
+                {r.label}
               </span>
               <span className="menu-right">
                 {r.count > 0 && <em>{r.count}</em>}›
@@ -89,7 +89,7 @@ export default function Me() {
         <div className="section-title">设置与数据</div>
         <div className="menu">
           <div className="menu-row">
-            <span>⏳ 临期提醒天数</span>
+            <span className="menu-label"><span className="menu-icon">⏳</span>临期提醒天数</span>
             <select
               value={profile.warnDays}
               onChange={(e) => saveProfile({ ...profile, warnDays: Number(e.target.value) })}
@@ -102,15 +102,15 @@ export default function Me() {
             </select>
           </div>
           <div className="menu-row" onClick={exportJson}>
-            <span>💾 导出备份（JSON）</span>
+            <span className="menu-label"><span className="menu-icon">💾</span>导出备份（JSON）</span>
             <span className="menu-right">›</span>
           </div>
           <div className="menu-row" onClick={() => file.current?.click()}>
-            <span>📥 导入备份</span>
+            <span className="menu-label"><span className="menu-icon">📥</span>导入备份</span>
             <span className="menu-right">›</span>
           </div>
           <div className="menu-row" onClick={() => !user && nav('/login')}>
-            <span>☁️ 云同步</span>
+            <span className="menu-label"><span className="menu-icon">☁️</span>云同步</span>
             <span className="menu-right">{user ? '已开启' : cloudEnabled ? '未登录' : '未配置'}</span>
           </div>
         </div>
@@ -122,7 +122,6 @@ export default function Me() {
           </button>
         )}
       </div>
-      <TabBar />
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '../store'
 import { useUI } from '../components/ui'
 import { Empty, ImagePicker, TopBar } from '../components/common'
+import { NoteField } from '../components/NoteField'
 
 export default function RoomForm() {
   const { id } = useParams()
@@ -12,6 +13,7 @@ export default function RoomForm() {
   const editing = rooms.find((r) => r.id === id)
   const [name, setName] = useState(editing?.name ?? '')
   const [image, setImage] = useState<string | undefined>(editing?.image)
+  const [note, setNote] = useState(editing?.note ?? '')
   const [saving, setSaving] = useState(false)
 
   if (id && !editing) {
@@ -31,11 +33,11 @@ export default function RoomForm() {
     setSaving(true)
     try {
       if (editing) {
-        await updateRoom({ ...editing, name: n, image })
+        await updateRoom({ ...editing, name: n, image, note: note.trim() || undefined })
         toast('已保存')
         nav(-1)
       } else {
-        await addRoom({ name: n, image })
+        await addRoom({ name: n, image, note: note.trim() || undefined })
         toast('添加成功')
         nav('/', { replace: true })
       }
@@ -84,6 +86,7 @@ export default function RoomForm() {
           </label>
           <input value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="如：主卧、次卧、厨房" />
         </div>
+        <NoteField value={note} onChange={setNote} rows={3} placeholder="如：朝南，放换季衣物和被褥" />
         {editing && (
           <button className="btn danger-ghost block" onClick={remove}>
             删除房间

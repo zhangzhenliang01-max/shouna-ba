@@ -10,6 +10,8 @@ import ItemDetail from './pages/ItemDetail'
 import ListPage from './pages/ListPage'
 import ProfileEdit from './pages/ProfileEdit'
 import Login from './pages/Login'
+import TipsPage from './pages/TipsPage'
+import { TabBar } from './components/TabBar'
 
 export default function App() {
   return (
@@ -28,9 +30,11 @@ export default function App() {
               <Route path="/item/new" element={<ItemForm />} />
               <Route path="/item/:id" element={<ItemDetail />} />
               <Route path="/item/:id/edit" element={<ItemForm />} />
+              <Route path="/tips" element={<TipsPage />} />
               <Route path="/list/:kind" element={<ListPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            <TabBar />
           </div>
         </HashRouter>
       </StoreProvider>

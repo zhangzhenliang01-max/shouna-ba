@@ -4,8 +4,12 @@ create table if not exists public.rooms (
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   name text not null,
   image text,
+  note text,
   created_at timestamptz not null default now()
 );
+
+-- 已执行过旧版建表语句的，补一列即可
+alter table public.rooms add column if not exists note text;
 
 create table if not exists public.items (
   id uuid primary key,

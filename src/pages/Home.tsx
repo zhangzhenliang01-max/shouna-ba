@@ -1,9 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store'
 import { Empty, Thumb } from '../components/common'
 import { SearchOverlay } from '../components/SearchOverlay'
-import { TabBar } from '../components/TabBar'
 import { TIPS } from '../tips'
 import { expiryInfo } from '../lib/utils'
 
@@ -13,6 +12,13 @@ export default function Home() {
   const [searching, setSearching] = useState(false)
   const [tipIdx, setTipIdx] = useState(() => new Date().getDate() % TIPS.length)
 
+  // 技巧轮播：每 4 秒切换一条
+  useEffect(() => {
+    const t = window.setInterval(() => setTipIdx((i) => (i + 1) % TIPS.length), 4000)
+    return () => window.clearInterval(t)
+  }, [])
+  const tip = TIPS[tipIdx]
+
   const expiredCount = alertItems.filter((i) => expiryInfo(i, profile.warnDays).state === 'expired').length
   const soonCount = alertItems.length - expiredCount
 
@@ -20,8 +26,8 @@ export default function Home() {
     <div className="page-wrap">
       <div className="page with-tabbar">
         <div className="home-head">
-          <h1>收纳吧</h1>
-          <p>家里的东西，一搜就找到</p>
+          <h1>来收纳吧</h1>
+          <p>快来收纳家里的物品吧，收纳起来，更方便寻找哦。</p>
         </div>
 
         <div className="search-fake" onClick={() => setSearching(true)}>
@@ -29,9 +35,18 @@ export default function Home() {
           <span className="placeholder">搜索物品名称、位置、备注</span>
         </div>
 
-        <div className="tip-card" onClick={() => setTipIdx((tipIdx + 1) % TIPS.length)}>
-          <div className="tip-title">💡 收纳技巧 <small>点击换一条</small></div>
-          <div className="tip-text">{TIPS[tipIdx]}</div>
+        <div className="tip-card" onClick={() => nav('/tips')}>
+          <div className="tip-head">
+            <span className="tip-title">💡 收纳技巧</span>
+            <span className="tip-more">更多技巧 ›</span>
+          </div>
+          <div className="tip-body" key={tipIdx}>
+            <div className="tip-emoji">{tip.emoji}</div>
+            <div>
+              <div className="tip-name">{tip.title}</div>
+              <div className="tip-text">{tip.content}</div>
+            </div>
+          </div>
         </div>
 
         {alertItems.length > 0 && (
@@ -46,7 +61,7 @@ export default function Home() {
           </div>
         )}
 
-        <div className="section-title">我的房间</div>
+        <div className="section-title big">我的房间</div>
         {!ready ? (
           <Empty icon="⏳" text="加载中…" />
         ) : rooms.length === 0 ? (
@@ -78,7 +93,6 @@ export default function Home() {
           </div>
         )}
       </div>
-      <TabBar />
       {searching && <SearchOverlay onClose={() => setSearching(false)} />}
     </div>
   )
