@@ -48,3 +48,9 @@ drop policy if exists "own profile" on public.profiles;
 create policy "own rooms" on public.rooms for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "own items" on public.items for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "own profile" on public.profiles for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- 新版 Supabase 默认不给数据表授权，需要显式授权给登录用户（行级权限仍然保证只能看到自己的数据）
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.rooms to authenticated;
+grant select, insert, update, delete on public.items to authenticated;
+grant select, insert, update, delete on public.profiles to authenticated;
