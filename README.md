@@ -10,6 +10,11 @@ npm run dev      # 开发，手机和电脑同一 WiFi 下访问终端里的 Net
 npm run build    # 打包到 dist/，可直接丢到任意静态托管（Vercel / Netlify / Cloudflare Pages / GitHub Pages）
 ```
 
+## 线上地址与发布
+
+- 线上地址：https://zhangzhenliang01-max.github.io/shouna-ba/ （手机/电脑任意网络都能打开，手机浏览器可「添加到主屏幕」）
+- 改完代码后发布：`npm run deploy`（自动打包并推送到 `gh-pages` 分支，约 1 分钟生效）
+
 ## 数据保存与迁移（重点）
 
 | 方式 | 说明 |
